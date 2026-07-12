@@ -54,11 +54,11 @@ spec:
                         pytest --junitxml=results.xml
                     '''
                 }
-            }s.xml'
-                
-            
-        }
-    }
+            }    
+        } 
+                          
+     }
+ 
 
     post {
         success {
