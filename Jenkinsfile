@@ -1,5 +1,19 @@
 pipeline {
-    agent any
+    agent {
+        kubernetes {
+            yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  containers:
+  - name: python
+    image: python:3.11-slim
+    command:
+    - cat
+    tty: true
+'''
+        }
+    }
 
     stages {
         stage('Checkout') {
@@ -10,30 +24,36 @@ pipeline {
 
         stage('Setup venv') {
             steps {
-                sh '''
-                    python3 -m venv venv
-                    . venv/bin/activate
-                    pip install --upgrade pip
-                    pip install -r requirements.txt
-                '''
+                container('python') {
+                    sh '''
+                        python -m venv venv
+                        . venv/bin/activate
+                        pip install --upgrade pip
+                        pip install -r requirements.txt
+                    '''
+                }
             }
         }
 
         stage('Lint') {
             steps {
-                sh '''
-                    . venv/bin/activate
-                    flake8 . --max-line-length=120 || true
-                '''
+                container('python') {
+                    sh '''
+                        . venv/bin/activate
+                        flake8 . --max-line-length=120 || true
+                    '''
+                }
             }
         }
 
         stage('Test') {
             steps {
-                sh '''
-                    . venv/bin/activate
-                    pytest --junitxml=results.xml
-                '''
+                container('python') {
+                    sh '''
+                        . venv/bin/activate
+                        pytest --junitxml=results.xml
+                    '''
+                }
             }
             post {
                 always {
