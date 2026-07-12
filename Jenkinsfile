@@ -54,12 +54,9 @@ spec:
                         pytest --junitxml=results.xml
                     '''
                 }
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'results.xml'
-                }
-            }
+            }s.xml'
+                
+            
         }
     }
 
